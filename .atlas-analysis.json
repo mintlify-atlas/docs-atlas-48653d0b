@@ -1,0 +1,93 @@
+{
+  "projectType": "cli-tool",
+  "projectName": "Kanban",
+  "projectDescription": "A local kanban board that launches a web UI and runs CLI coding agents (Claude Code, Codex, Gemini, Cline, and more) in parallel across isolated git worktrees.",
+  "theme": "luma",
+  "primaryColor": "#848c8e",
+  "lightColor": "#11161e",
+  "darkColor": "#cfd0d2",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Guide",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "quickstart",
+              "supported-agents"
+            ]
+          },
+          {
+            "group": "Core Workflow",
+            "pages": [
+              "guides/creating-tasks",
+              "guides/running-agents",
+              "guides/reviewing-and-shipping",
+              "guides/task-dependencies"
+            ]
+          },
+          {
+            "group": "Configuration",
+            "pages": [
+              "configuration/runtime-config",
+              "configuration/script-shortcuts",
+              "configuration/agents"
+            ]
+          },
+          {
+            "group": "Integrations",
+            "pages": [
+              "integrations/hooks",
+              "integrations/mcp"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "CLI Reference",
+        "groups": [
+          {
+            "group": "Commands",
+            "pages": [
+              "cli/kanban",
+              "cli/task",
+              "cli/hooks"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Parallel agent execution across isolated git worktrees per task",
+    "Kanban board UI (backlog, in_progress, review, trash columns) with live agent status",
+    "Support for Claude Code, OpenAI Codex, Cline, Gemini CLI, OpenCode, and Droid",
+    "Task dependency chains with auto-start when prerequisites complete",
+    "Auto-commit and auto-PR modes for fully autonomous workflows",
+    "Built-in diff viewer with inline commenting to send feedback back to agents",
+    "Git interface for browsing history, branches, fetch, pull, and push",
+    "CLI task management commands for scripting and agent-driven board mutations",
+    "Hook system for real-time agent activity reporting on each card",
+    "Script shortcuts for one-click dev server launches and custom commands"
+  ],
+  "publicApiSurface": [
+    "kanban (main command — launches local web server and opens browser)",
+    "kanban --host <ip> (bind server to specific host)",
+    "kanban --port <number|auto> (set runtime port)",
+    "kanban --no-open (suppress auto browser open)",
+    "kanban task list [--column] [--project-path]",
+    "kanban task create --prompt <text> [--base-ref] [--auto-review-enabled] [--auto-review-mode]",
+    "kanban task update --task-id <id> [--prompt] [--base-ref] [--auto-review-mode]",
+    "kanban task start --task-id <id>",
+    "kanban task trash --task-id <id> | --column <col>",
+    "kanban task delete --task-id <id> | --column <col>",
+    "kanban task link --task-id <id> --linked-task-id <id>",
+    "kanban task unlink --dependency-id <id>",
+    "kanban hooks ingest --event <event> [payload]",
+    "kanban hooks notify --event <event> [payload]",
+    "kanban hooks gemini-hook",
+    "kanban hooks codex-wrapper --real-binary <path> [agentArgs...]"
+  ]
+}

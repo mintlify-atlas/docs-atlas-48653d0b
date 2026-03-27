@@ -1,97 +1,69 @@
 ---
-title: "Introduction"
-description: "Welcome to the new home for your documentation"
+title: "Kanban — Parallel Coding Agents"
+description: "Launch a local kanban board and run Claude Code, Codex, Cline, Gemini CLI, and more in parallel — each task gets its own terminal and git worktree."
 ---
 
-## Setting up
+Run many AI coding agents at once without merge conflicts. Kanban gives each task card its own isolated git worktree and terminal so agents work in parallel. Review diffs, leave inline comments, and ship commits or PRs directly from the board.
 
-Get your documentation site up and running in minutes.
+<Warning>
+  Kanban is a research preview and uses experimental features of CLI agents like bypassing permissions and runtime hooks for more autonomy.
+</Warning>
 
-<Card
-  title="Start here"
-  icon="rocket"
-  href="/quickstart"
-  horizontal
->
-  Follow our three step quickstart guide.
-</Card>
-
-## Make it yours
-
-Design a docs site that looks great and empowers your users.
-
-<Columns cols={2}>
-  <Card
-    title="Edit locally"
-    icon="pen-to-square"
-    href="/development"
-  >
-    Edit your docs locally and preview them in real time.
+<CardGroup cols={2}>
+  <Card title="Quick start" icon="rocket" href="/quickstart">
+    Get Kanban running in under a minute — no account or setup required.
   </Card>
-  <Card
-    title="Customize your site"
-    icon="palette"
-    href="/essentials/settings"
-  >
-    Customize the design and colors of your site to match your brand.
+  <Card title="Supported agents" icon="robot" href="/supported-agents">
+    See which CLI agents work with Kanban and how to install them.
   </Card>
-    <Card
-    title="Set up navigation"
-    icon="map"
-    href="/essentials/navigation"
-  >
-    Organize your docs to help users find what they need and succeed with your product.
+  <Card title="Core workflow" icon="table-columns" href="/guides/creating-tasks">
+    Learn how to create tasks, run agents, review diffs, and ship work.
   </Card>
-  <Card
-    title="API documentation"
-    icon="terminal"
-    href="/api-reference/introduction"
-  >
-    Auto-generate API documentation from OpenAPI specifications.
+  <Card title="CLI reference" icon="terminal" href="/cli/kanban">
+    Full reference for every `kanban` command, flag, and subcommand.
   </Card>
-</Columns>
+</CardGroup>
 
-## Create beautiful pages
+## How it works
 
-Everything you need to create world-class documentation.
+<Steps>
+  <Step title="Open kanban from your repo">
+    Run `npx kanban` from the root of any git repository. Kanban detects your installed CLI agent, starts a local web server, and opens the board in your browser — no account required.
 
-<Columns cols={2}>
-  <Card
-    title="Write with MDX"
-    icon="pen-fancy"
-    href="/essentials/markdown"
-  >
-    Use MDX to style your docs pages.
-  </Card>
-  <Card
-    title="Code samples"
-    icon="code"
-    href="/essentials/code"
-  >
-    Add sample code to demonstrate how to use your product.
-  </Card>
-  <Card
-    title="Images"
-    icon="image"
-    href="/essentials/images"
-  >
-    Display images and other media.
-  </Card>
-  <Card
-    title="Reusable snippets"
-    icon="recycle"
-    href="/essentials/reusable-snippets"
-  >
-    Write once and reuse across your docs.
-  </Card>
-</Columns>
+    ```bash
+    npx kanban
+    ```
+  </Step>
+  <Step title="Create tasks on the board">
+    Add task cards manually or open the sidebar and ask your agent to break a large feature into tasks for you. Each card holds a prompt, a base branch, and optional automation settings.
+  </Step>
+  <Step title="Start tasks — agents run in parallel">
+    Hit the play button on any card. Kanban creates an isolated git worktree for that task and launches the agent inside it. Multiple tasks run concurrently without interfering with each other.
+  </Step>
+  <Step title="Review, commit, and ship">
+    When an agent finishes, click the card to see a diff of every change. Leave inline comments to send feedback back to the agent, then commit or open a PR directly from the board.
+  </Step>
+</Steps>
 
-## Need inspiration?
+## Key features
 
-<Card
-  title="See complete examples"
-  icon="stars"
-  href="https://mintlify.com/customers"
->
-  Browse our showcase of exceptional documentation sites.
-</Card>
+<CardGroup cols={2}>
+  <Card title="Parallel worktrees" icon="code-branch">
+    Every task gets its own git worktree. Agents never step on each other, and `node_modules` are symlinked so startup is instant.
+  </Card>
+  <Card title="Task dependencies" icon="diagram-project">
+    Link cards so one task auto-starts when its prerequisite completes. Combine with auto-commit for fully autonomous pipelines.
+  </Card>
+  <Card title="Live agent status" icon="eye">
+    Kanban uses hooks to display the latest tool call or message on each card so you can monitor dozens of agents at a glance.
+  </Card>
+  <Card title="Built-in diff viewer" icon="file-diff">
+    View every file changed in a task's worktree, with line-level comments you can send back to the agent.
+  </Card>
+  <Card title="Auto-commit & auto-PR" icon="circle-check">
+    Enable auto-review and the agent commits or opens a PR as soon as it finishes — no manual review step needed.
+  </Card>
+  <Card title="Git interface" icon="code-commit">
+    Browse commit history, switch branches, fetch, pull, and push without leaving Kanban.
+  </Card>
+</CardGroup>

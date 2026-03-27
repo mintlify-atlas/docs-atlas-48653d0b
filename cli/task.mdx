@@ -1,0 +1,388 @@
+---
+title: "kanban task"
+description: "Manage Kanban board tasks from the CLI."
+---
+
+The `kanban task` command (also aliased as `kanban tasks`) lets you create, update, list, and manage tasks on the Kanban board without opening the web UI.
+
+All subcommands print JSON to stdout. On error, they print `{ "ok": false, "error": "..." }` and exit with code `1`.
+
+## Synopsis
+
+```bash
+kanban task <subcommand> [options]
+kanban tasks <subcommand> [options]   # alias
+```
+
+<Note>
+  Most subcommands require the Kanban server to be running. Start it first with `kanban` in a separate terminal.
+</Note>
+
+---
+
+## task list
+
+List tasks for a workspace. By default, all columns except `trash` are returned.
+
+```bash
+kanban task list [options]
+```
+
+<ParamField path="--project-path" type="string">
+  Path to the workspace. Defaults to the current working directory.
+</ParamField>
+
+<ParamField path="--column" type="string">
+  Filter results to a single column. Accepted values: `backlog`, `in_progress`, `review`, `trash`.
+</ParamField>
+
+**Example — list all active tasks:**
+
+```bash
+kanban task list
+```
+
+**Example — list only in-progress tasks:**
+
+```bash
+kanban task list --column in_progress
+```
+
+**Example output:**
+
+```json
+{
+  "ok": true,
+  "workspacePath": "/home/user/my-project",
+  "column": null,
+  "tasks": [
+    {
+      "id": "abc-123",
+      "prompt": "Refactor the authentication module",
+      "column": "backlog",
+      "baseRef": "main",
+      "startInPlanMode": false,
+      "autoReviewEnabled": false,
+      "autoReviewMode": "commit",
+      "createdAt": 1710000000000,
+      "updatedAt": 1710000000000,
+      "session": null
+    }
+  ],
+  "dependencies": [],
+  "count": 1
+}
+```
+
+---
+
+## task create
+
+Create a new task in the `backlog` column.
+
+```bash
+kanban task create --prompt <text> [options]
+```
+
+<ParamField path="--prompt" type="string" required>
+  The task prompt text that the agent will work from.
+</ParamField>
+
+<ParamField path="--project-path" type="string">
+  Path to the workspace. Defaults to the current working directory.
+</ParamField>
+
+<ParamField path="--base-ref" type="string">
+  The base branch or git ref for the task. Defaults to the workspace's current branch.
+</ParamField>
+
+<ParamField path="--start-in-plan-mode" type="boolean">
+  Start the agent in plan mode instead of act mode. Pass `true` or `false`, or use the flag alone to imply `true`.
+
+  ```bash
+  kanban task create --prompt "..." --start-in-plan-mode
+  kanban task create --prompt "..." --start-in-plan-mode true
+  ```
+</ParamField>
+
+<ParamField path="--auto-review-enabled" type="boolean">
+  Enable automatic review behavior when the agent finishes. Pass `true` or `false`, or use the flag alone to imply `true`.
+</ParamField>
+
+<ParamField path="--auto-review-mode" type="string">
+  The action to take when auto-review triggers. Accepted values:
+  - `commit` — commit the agent's changes
+  - `pr` — open a pull request
+  - `move_to_trash` — move the task to trash
+</ParamField>
+
+**Example:**
+
+```bash
+kanban task create \
+  --prompt "Add rate limiting to the API" \
+  --base-ref main \
+  --auto-review-enabled \
+  --auto-review-mode commit
+```
+
+**Example output:**
+
+```json
+{
+  "ok": true,
+  "task": {
+    "id": "def-456",
+    "column": "backlog",
+    "workspacePath": "/home/user/my-project",
+    "prompt": "Add rate limiting to the API",
+    "baseRef": "main",
+    "startInPlanMode": false,
+    "autoReviewEnabled": true,
+    "autoReviewMode": "commit"
+  }
+}
+```
+
+---
+
+## task update
+
+Update an existing task's fields. At least one field must be specified.
+
+```bash
+kanban task update --task-id <id> [options]
+```
+
+<ParamField path="--task-id" type="string" required>
+  The ID of the task to update.
+</ParamField>
+
+<ParamField path="--prompt" type="string">
+  Replacement prompt text for the task.
+</ParamField>
+
+<ParamField path="--project-path" type="string">
+  Path to the workspace. Defaults to the current working directory.
+</ParamField>
+
+<ParamField path="--base-ref" type="string">
+  Replacement base branch or git ref.
+</ParamField>
+
+<ParamField path="--start-in-plan-mode" type="boolean">
+  Update the plan mode setting. Pass `true`, `false`, or use the flag alone to imply `true`.
+</ParamField>
+
+<ParamField path="--auto-review-enabled" type="boolean">
+  Update the auto-review enabled setting.
+</ParamField>
+
+<ParamField path="--auto-review-mode" type="string">
+  Update the auto-review mode. Accepted values: `commit`, `pr`, `move_to_trash`.
+</ParamField>
+
+**Example:**
+
+```bash
+kanban task update --task-id def-456 --prompt "Add rate limiting with Redis"
+```
+
+---
+
+## task start
+
+Start a task session and move the task to `in_progress`. Creates a git worktree if one does not already exist, then launches the agent.
+
+```bash
+kanban task start --task-id <id> [options]
+```
+
+<ParamField path="--task-id" type="string" required>
+  The ID of the task to start. The task must be in `backlog` or `in_progress`.
+</ParamField>
+
+<ParamField path="--project-path" type="string">
+  Path to the workspace. Defaults to the current working directory.
+</ParamField>
+
+**Example:**
+
+```bash
+kanban task start --task-id def-456
+```
+
+**Example output:**
+
+```json
+{
+  "ok": true,
+  "task": {
+    "id": "def-456",
+    "prompt": "Add rate limiting to the API",
+    "column": "in_progress",
+    "workspacePath": "/home/user/my-project"
+  }
+}
+```
+
+---
+
+## task trash
+
+Move a task (or every task in a column) to trash and clean up its worktree. Stops the active session first. If any linked tasks become unblocked as a result, they are auto-started.
+
+Exactly one of `--task-id` or `--column` is required.
+
+```bash
+kanban task trash [--task-id <id> | --column <column>] [options]
+```
+
+<ParamField path="--task-id" type="string">
+  The ID of a single task to move to trash.
+</ParamField>
+
+<ParamField path="--column" type="string">
+  Bulk-trash every task in a column. Accepted values: `backlog`, `in_progress`, `review`, `trash`.
+</ParamField>
+
+<ParamField path="--project-path" type="string">
+  Path to the workspace. Defaults to the current working directory.
+</ParamField>
+
+**Example — trash a single task:**
+
+```bash
+kanban task trash --task-id def-456
+```
+
+**Example — trash all tasks in review:**
+
+```bash
+kanban task trash --column review
+```
+
+<Warning>
+  Trashing a task stops its agent session and deletes its git worktree. This cannot be undone from the CLI; you can restore trashed tasks from the web UI.
+</Warning>
+
+---
+
+## task delete
+
+Permanently delete a task or every task in a column. Unlike `task trash`, this removes the task immediately with no recovery path.
+
+Exactly one of `--task-id` or `--column` is required.
+
+```bash
+kanban task delete [--task-id <id> | --column <column>] [options]
+```
+
+<ParamField path="--task-id" type="string">
+  The ID of a single task to permanently delete.
+</ParamField>
+
+<ParamField path="--column" type="string">
+  Bulk-delete every task in a column. Accepted values: `backlog`, `in_progress`, `review`, `trash`.
+</ParamField>
+
+<ParamField path="--project-path" type="string">
+  Path to the workspace. Defaults to the current working directory.
+</ParamField>
+
+**Example:**
+
+```bash
+kanban task delete --task-id def-456
+```
+
+<Warning>
+  Permanent deletion cannot be undone. The task is removed from the board and its worktree is deleted immediately.
+</Warning>
+
+---
+
+## task link
+
+Link two tasks so one waits on the other before it is eligible to start.
+
+```bash
+kanban task link --task-id <id> --linked-task-id <id> [options]
+```
+
+<ParamField path="--task-id" type="string" required>
+  One of the two task IDs to link.
+</ParamField>
+
+<ParamField path="--linked-task-id" type="string" required>
+  The other task ID to link.
+</ParamField>
+
+<ParamField path="--project-path" type="string">
+  Path to the workspace. Defaults to the current working directory.
+</ParamField>
+
+**Dependency direction**
+
+When both tasks are in `backlog`, Kanban preserves the order you pass: `--task-id` waits on `--linked-task-id`. Once only one linked task remains in `backlog`, Kanban reorients the link so the backlog task is the waiting dependent and the other is the prerequisite. When the prerequisite finishes review and moves to trash, the waiting task becomes ready to start.
+
+**Example:**
+
+```bash
+# task-b will not start until task-a finishes
+kanban task link --task-id task-b --linked-task-id task-a
+```
+
+**Example output:**
+
+```json
+{
+  "ok": true,
+  "workspacePath": "/home/user/my-project",
+  "dependency": {
+    "id": "dep-789",
+    "backlogTaskId": "task-b",
+    "backlogTaskColumn": "backlog",
+    "linkedTaskId": "task-a",
+    "linkedTaskColumn": "backlog",
+    "createdAt": 1710000000000
+  }
+}
+```
+
+---
+
+## task unlink
+
+Remove an existing dependency link between two tasks.
+
+```bash
+kanban task unlink --dependency-id <id> [options]
+```
+
+<ParamField path="--dependency-id" type="string" required>
+  The ID of the dependency to remove. You can find dependency IDs in the output of `kanban task list` or `kanban task link`.
+</ParamField>
+
+<ParamField path="--project-path" type="string">
+  Path to the workspace. Defaults to the current working directory.
+</ParamField>
+
+**Example:**
+
+```bash
+kanban task unlink --dependency-id dep-789
+```
+
+---
+
+## Error output
+
+When a task command fails, it prints a JSON error to stdout and exits with code `1`:
+
+```json
+{
+  "ok": false,
+  "error": "Task \"def-456\" was not found in workspace /home/user/my-project."
+}
+```
